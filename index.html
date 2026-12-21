@@ -148,6 +148,21 @@
     .dress-img { width: min(820px, 100%); margin: -1.6rem auto 0; mix-blend-mode: multiply; }
     .dress-text { text-align: center; margin-top: 2.2rem; font-size: 1.1rem; }
     .dress-text p + p { margin-top: 1.5rem; }
+    .welcome-dress-img {
+  width: 60%;
+  max-width: 450px;
+  height: auto;
+  display: block;
+  margin: 1.5rem auto;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 700px) {
+  .welcome-dress-img {
+    width: 90%;
+    max-width: 350px;
+  }
+}
 
     /* FAQs */
     .faq { text-align: center; max-width: 960px; margin: 0 auto; }
@@ -356,7 +371,7 @@
         <!-- Two-day event: side-by-side cards -->
     <div class="days">
       <div class="day-card">
-        <p class="day-num">Day 1.</p>
+        <p class="day-num">Day 1</p>
         <h3>Welcome Party</h3>
         <p class="day-date">Monday 29th March 2027</p>
         <p class="day-info">4:00pm – 8:00pm <br>Great Blunts House, Stock Brook Manor</p>
@@ -364,7 +379,7 @@
            href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Chinazo+%26+Chiebuka%27s+Welcome+Party&dates=20270329T160000/20270329T200000&ctz=Europe/London&location=Great+Blunts+House,+Stock+Brook+Manor,+Queens+Park+Avenue,+Billericay+CM12+0SP&details=%23TheItanyis">Add to calendar</a>
       </div>
       <div class="day-card">
-        <p class="day-num">Day 2.</p>
+        <p class="day-num">Day 2</p>
         <h3>White Wedding</h3>
         <p class="day-date">Tuesday 30th March 2027</p>
         <p class="day-info">12:00 pm – 00:00 am<br>Stock Brook Manor Golf &amp; Country Club</p>
@@ -412,7 +427,8 @@
       <p style="font-family:var(--serif); font-style:italic; font-size:1.15rem; color:var(--muted);">
         For our Welcome Party:<br></p>
         <strong>All White</strong></p>
-        <br><p>🤍</p>
+        <img class="welcome-dress-img" src="images/allwhite.png" alt="All-white outfit inspiration for our Welcome Party">
+<p>Come dressed in your best, most stylish all white statement pieces!<br>🤍</p>
 <br>
         <hr style="width:60px; border:0; border-top:1px solid var(--ink); margin:2.4rem auto 2rem; opacity:.5;">
       
@@ -451,7 +467,6 @@
   <!-- ===================== WEDDING PARTY ===================== -->
   <section id="party">
     <div class="title"><span class="script">The</span><h2>Wedding<br>Party</h2></div>
-    <div class="member party-top"><img src="images/zion.jpg" alt="Zion Ojo" loading="lazy"><h3>Zion Ojo</h3><p>Bridal Party Executive Chair</p></div>
     <div class="party">
         <div class="member"><img src="images/njideka.jpg" alt="Njideka Onwuta" loading="lazy"><h3>Njideka Onwuta</h3><p>MoH / Bride's Sister</p></div>
         <div class="member"><img src="images/samson.jpg" alt="Samson Oyedokun" loading="lazy"><h3>Samson Oyedokun</h3><p>Best Man</p></div>
