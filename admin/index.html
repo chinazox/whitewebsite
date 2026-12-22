@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forever Itanyi | Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <h1>FOREVER ITANYI</h1>
+                <span>ADMINISTRATION</span>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="#" class="nav-link active" data-page="overview">
+                    Overview
+                </a>
+
+                <a href="#" class="nav-link" data-page="guests">
+                    Guests
+                </a>
+
+                <a href="#" class="nav-link" data-page="tags">
+                    Tag groups
+                </a>
+
+                <a href="#" class="nav-link" data-page="events">
+                    Tag assignments
+                </a>
+
+                <a href="#" class="nav-link" data-page="pages">
+                    Website Pages
+                </a>
+
+                <a href="#" class="nav-link" data-page="seating">
+                    Seating Plan
+                </a>
+
+                <p class="nav-heading">OTHER</p>
+
+                <a href="#" class="nav-link" data-page="settings">
+                    Settings
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>Forever Itanyi</span>
+                <small>Wedding Administration</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2 id="page-title">Overview</h2>
+                    <p>Manage your wedding website and guests.</p>
+                </div>
+
+                <div class="admin-profile">
+                    <span class="profile-avatar">A</span>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>Admin account</small>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content" id="dashboard-content">
+
+                <div class="welcome-section">
+                    <h2>Welcome to your dashboard</h2>
+                    <p>
+                        Manage your guests, invitations, wedding events
+                        and website from one place.
+                    </p>
+                </div>
+
+                <div class="dashboard-cards">
+
+                    <article class="dashboard-card">
+                        <span>Guests</span>
+                        <strong>—</strong>
+                        <small>Guest records</small>
+                    </article>
+
+                    <article class="dashboard-card">
+                        <span>Invitation Groups</span>
+                        <strong>—</strong>
+                        <small>Registered groups</small>
+                    </article>
+
+                    <article class="dashboard-card">
+                        <span>RSVPs Received</span>
+                        <strong>—</strong>
+                        <small>Responses received</small>
+                    </article>
+
+                    <article class="dashboard-card">
+                        <span>Events</span>
+                        <strong>4</strong>
+                        <small>Wedding events</small>
+                    </article>
+
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Quick access</h3>
+                    <p>
+                        Your management tools will appear here.
+                        Select a section from the navigation menu.
+                    </p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+<!-- Supabase connection -->
+<script src="supabase-client.js"></script>
+
+<!-- Dashboard functionality -->
+<script src="admin.js"></script>
+</body>
+</html>
