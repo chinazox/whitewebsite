@@ -272,10 +272,180 @@
       .timeline::before, .timeline .dot { display: none; }
       .print-url::after { content: " → " attr(href); font-size: 9pt; color: var(--muted); word-break: break-all; text-transform: none; letter-spacing: 0; }
     }
+        /* ============ GUEST WELCOME SCREEN ============ */
+    .guest-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .guest-gate-content {
+      width: 100%;
+      max-width: 650px;
+    }
+
+    .guest-gate h1 {
+      font-size: clamp(3.2rem, 11vw, 7rem);
+    }
+
+    .guest-gate .amp {
+      display: block;
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      margin: 1.5rem 0;
+      color: var(--ink);
+    }
+
+    .guest-gate .date {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      margin-top: 4rem;
+    }
+
+    .guest-gate .place {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .guest-gate-form {
+  margin-top: 4.5rem;
+}
+
+    .guest-gate-form input {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto 1rem;
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .guest-gate-form button {
+  width: auto;
+  min-width: 150px;
+  padding: 0.85rem 2.5rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 1rem;
+}
+
+.guest-gate-message {
+  margin-bottom: 1.4rem;
+  color: var(--muted);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+    .guest-gate-message {
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+  /* WELCOME SCREEN — REFINED LAYOUT */
+
+.guest-gate-content {
+  max-width: 720px;
+}
+
+.guest-gate h1.display {
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 8vw, 5.5rem);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 1;
+  margin: 0;
+}
+
+.guest-gate .amp {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  margin: 1.1rem 0;
+}
+
+.guest-gate .date {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  letter-spacing: 0.025em;
+  line-height: 1.2;
+  margin-top: 3rem;
+  font-weight: 400;
+}
+
+/* ENTRY SECTION */
+
+.guest-gate-form {
+  margin-top: 3.5rem;
+}
+
+.guest-gate-message {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.2rem;
+  color: var(--muted);
+}
+
+.guest-gate-form input {
+  font-family: var(--sans);
+  font-size: 1rem;
+  max-width: 400px;
+  padding: 1rem;
+}
+
+.guest-gate-form button {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  min-width: 145px;
+  padding: 0.8rem 2rem;
+  margin-top: 1.2rem;
+}
   </style>
 </head>
 <body>
+  <!-- GUEST WELCOME SCREEN -->
+  <div class="guest-gate" id="guest-gate">
+    <div class="guest-gate-content">
 
+      <h1 class="display">Chinazo</h1>
+      <span class="amp">&amp;</span>
+      <h1 class="display">Chiebuka</h1>
+
+      <p class="display date">March 30, 2027</p>
+
+      <form class="guest-gate-form" id="guest-entry-form">
+
+  <p class="guest-gate-message" id="guest-entry-message">
+    Please enter your name to continue.
+  </p>
+
+  <input
+    type="text"
+    id="guest-name"
+    placeholder="Enter your full name"
+    autocomplete="name"
+    required
+  >
+
+  <button class="btn" type="submit">Continue</button>
+
+</form>
+
+    </div>
+  </div>
   <!-- Reusable line-drawn leaf branch (drawn once, used several times below) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -611,6 +781,103 @@
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     links.forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) spy.observe(t); });
+    </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin/supabase-client.js"></script>
+    <script>
+    // GUEST NAME LOOKUP
+    const guestForm = document.getElementById("guest-entry-form");
+    const guestNameInput = document.getElementById("guest-name");
+    const guestMessage = document.getElementById("guest-entry-message");
+
+    let guestResultsContainer = document.createElement("div");
+    guestResultsContainer.id = "guest-results";
+    guestResultsContainer.style.marginTop = "1rem";
+    guestForm.appendChild(guestResultsContainer);
+
+    async function loadGuestPortal(guestId) {
+      guestMessage.textContent = "Finding your invitation...";
+      guestResultsContainer.replaceChildren();
+
+      const { data, error } = await window.supabaseClient.rpc(
+        "get_guest_portal",
+        { p_guest_id: guestId }
+      );
+
+      if (error || !data || !data.guest) {
+        console.error("Guest portal error:", error);
+        guestMessage.textContent =
+          "Sorry, we couldn't retrieve your invitation. Please try again.";
+        return;
+      }
+
+      // Keep the guest's invitation details ready for the access system.
+      window.currentGuestPortal = data;
+      window.currentGuestId = guestId;
+
+      guestMessage.textContent =
+        `Thank you, ${data.guest.first_name}. Your name has been recognised.`;
+    }
+
+    async function searchGuestName(name) {
+      guestMessage.textContent = "Searching for your name...";
+      guestResultsContainer.replaceChildren();
+
+      const { data, error } = await window.supabaseClient.rpc(
+        "search_guest_names",
+        { search_text: name }
+      );
+
+      if (error) {
+        console.error("Guest search error:", error);
+        guestMessage.textContent =
+          "Something went wrong. Please try again.";
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        guestMessage.textContent =
+          "We couldn't find that name. Please check the spelling and try again.";
+        return;
+      }
+
+      if (data.length === 1) {
+        await loadGuestPortal(data[0].guest_id);
+        return;
+      }
+
+      guestMessage.textContent =
+        "We found a few matching names. Please select yours:";
+
+      data.forEach((guest) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn ghost";
+        button.textContent = guest.guest_name;
+        button.style.display = "block";
+        button.style.margin = "0.5rem auto";
+
+        button.addEventListener("click", () => {
+          loadGuestPortal(guest.guest_id);
+        });
+
+        guestResultsContainer.appendChild(button);
+      });
+    }
+
+    guestForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = guestNameInput.value.trim();
+
+      if (name.length < 2) {
+        guestMessage.textContent = "Please enter your full name.";
+        return;
+      }
+
+      await searchGuestName(name);
+    });
   </script>
 </body>
 </html>
