@@ -266,6 +266,7 @@ async function loadGuests() {
     renderGuestList();
 }
 
+
 async function openGuestForm(guestId = null) {
     editingGuestId = guestId;
 
@@ -273,20 +274,7 @@ async function openGuestForm(guestId = null) {
         ? guests.find(item => item.id === guestId)
         : null;
 
-    const { data: availableTags, error } = await window.supabaseClient
-        .from("tags")
-        .select("id, name")
-        .order("name");
-
-    if (error) {
-        alert(`Unable to load tags: ${error.message}`);
-        return;
-    }
-
-    if (!availableTags || availableTags.length === 0) {
-        alert("Please create at least one tag before adding a guest.");
-        return;
-    }
+    const availableTags = tags;
 
     document.getElementById("guest-form-container").innerHTML = `
         <div class="guest-form-card">
@@ -313,9 +301,58 @@ async function openGuestForm(guestId = null) {
                             value="${guest ? escapeHTML(guest.lastName) : ""}"
                         >
                     </div>
+
+                    <div>
+                        <label for="guest-aliases">Aliases (optional)</label>
+                        <input
+                            id="guest-aliases"
+                            type="text"
+                            placeholder="e.g. Chin, Chinna, Chinazo"
+                            value="${guest ? escapeHTML((guest.searchAliases || []).join(", ")) : ""}"
+                        >
+                        <small>Separate multiple aliases with commas.</small>
+                    </div>
                 </div>
 
-                ${guest ? "" : `
+                ${guest ? `
+                    <div class="event-assignment-section">
+                        <p class="event-section-heading">Assigned tags — click to remove</p>
+                        <div class="event-option-list">
+                            ${availableTags.filter(tag =>
+                                guest.tagIds.includes(tag.id)
+                            ).map(tag => `
+                                <button
+                                    type="button"
+                                    class="event-option selected"
+                                    data-guest-tag="${tag.id}"
+                                >
+                                    ${escapeHTML(tag.name)}
+                                    <span class="event-option-icon">✓</span>
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <div class="event-assignment-section">
+                        <p class="event-section-heading">Other tags — click to add</p>
+                        <div class="event-option-list">
+                            ${availableTags.filter(tag =>
+                                !guest.tagIds.includes(tag.id)
+                            ).map(tag => `
+                                <button
+                                    type="button"
+                                    class="event-option"
+                                    data-guest-tag="${tag.id}"
+                                >
+                                    ${escapeHTML(tag.name)}
+                                    <span class="event-option-icon">+</span>
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <p id="guest-tag-message" class="event-save-message"></p>
+                ` : `
                     <div>
                         <label for="guest-tag">Invitation tag</label>
                         <select id="guest-tag" required>
@@ -351,7 +388,78 @@ async function openGuestForm(guestId = null) {
 
     document.getElementById("cancel-guest")
         .addEventListener("click", closeGuestForm);
+
+    if (guest) {
+        document.querySelectorAll("[data-guest-tag]")
+            .forEach(button => {
+                button.addEventListener("click", () =>
+                    toggleGuestTag(guest.id, button.dataset.guestTag)
+                );
+            });
+    }
 }
+
+async function toggleGuestTag(guestId, tagId) {
+    const guest = guests.find(item => item.id === guestId);
+    const message = document.getElementById("guest-tag-message");
+
+    if (!guest) return;
+
+    const isAssigned = guest.tagIds.includes(tagId);
+
+    if (isAssigned && guest.tagIds.length === 1) {
+        message.textContent = "Every guest must have at least one tag.";
+        return;
+    }
+
+    document.querySelectorAll("[data-guest-tag]")
+        .forEach(button => button.disabled = true);
+
+    message.textContent = "Saving...";
+
+    try {
+        const table = guest.invitationGroupId
+            ? "group_tags"
+            : "guest_tags";
+
+        const idColumn = guest.invitationGroupId
+            ? "group_id"
+            : "guest_id";
+
+        const recordId = guest.invitationGroupId || guest.id;
+
+        let result;
+
+        if (isAssigned) {
+            result = await window.supabaseClient
+                .from(table)
+                .delete()
+                .eq(idColumn, recordId)
+                .eq("tag_id", tagId);
+        } else {
+            result = await window.supabaseClient
+                .from(table)
+                .insert({
+                    [idColumn]: recordId,
+                    tag_id: tagId
+                });
+        }
+
+        if (result.error) throw result.error;
+
+        await loadGuests();
+
+        openGuestForm(guestId);
+
+    } catch (error) {
+        message.textContent = `Unable to save: ${error.message}`;
+        message.style.color = "#b42318";
+
+        document.querySelectorAll("[data-guest-tag]")
+            .forEach(button => button.disabled = false);
+    }
+}
+
 
 async function saveGuest(event) {
     event.preventDefault();
@@ -361,6 +469,12 @@ async function saveGuest(event) {
 
     const lastName = document.getElementById("guest-last-name")
         .value.trim();
+
+    const aliases = document.getElementById("guest-aliases")
+        .value
+        .split(",")
+        .map(alias => alias.trim())
+        .filter(Boolean);
 
     if (!firstName || !lastName) return;
 
@@ -372,18 +486,17 @@ async function saveGuest(event) {
     saveButton.textContent = "Saving...";
 
     try {
-        let error;
-
         if (editingGuestId !== null) {
-            const result = await window.supabaseClient
+            const { error } = await window.supabaseClient
                 .from("guests")
                 .update({
                     first_name: firstName,
-                    last_name: lastName
+                    last_name: lastName,
+                    search_aliases: aliases
                 })
                 .eq("id", editingGuestId);
 
-            error = result.error;
+            if (error) throw error;
 
         } else {
             const tagId = document.getElementById("guest-tag").value;
@@ -392,19 +505,18 @@ async function saveGuest(event) {
                 throw new Error("Please select an invitation tag.");
             }
 
-            const result = await window.supabaseClient.rpc(
+            const { error } = await window.supabaseClient.rpc(
                 "create_guest_with_tag",
                 {
                     p_first_name: firstName,
                     p_last_name: lastName,
-                    p_tag_id: tagId
+                    p_tag_id: tagId,
+                    p_search_aliases: aliases
                 }
             );
 
-            error = result.error;
+            if (error) throw error;
         }
-
-        if (error) throw error;
 
         closeGuestForm();
         await loadGuests();
@@ -863,7 +975,7 @@ async function renderEventsPage() {
                 .from("tag_events")
                 .select("event_id, tag_id")
         ]);
-
+ 
     const error =
         eventResult.error ||
         tagResult.error ||
