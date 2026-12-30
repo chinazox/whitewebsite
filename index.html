@@ -352,6 +352,7 @@
       color: var(--muted);
       font-size: .95rem;
     }
+ 
   /* WELCOME SCREEN — REFINED LAYOUT */
 
 .guest-gate-content {
@@ -418,6 +419,266 @@
 }
 [data-page-view][hidden] {
     display: none !important;
+}
+.rsvp-event {
+    margin: 24px 0;
+}
+
+.rsvp-event-heading {
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.rsvp-choice-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.rsvp-choice {
+    min-width: 120px;
+    padding: 11px 24px;
+    border: 1px solid #aaa49c;
+    border-radius: 4px;
+    background: transparent;
+    color: #55514c;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.rsvp-choice:hover {
+    background: #ded9d1;
+}
+
+.rsvp-choice.selected {
+    background: #625d56;
+    border-color: #625d56;
+    color: #fff;
+}
+
+@media (max-width: 480px) {
+    .rsvp-choice {
+        flex: 1;
+        min-width: 0;
+    }
+}
+.rsvp-member-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid #d5d0c8;
+    border-radius: 8px;
+    text-align: left;
+}
+
+.rsvp-member-name {
+    margin: 0;
+    flex: 1;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.rsvp-member-status {
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+}
+
+.rsvp-member-status.submitted {
+    color: #477653;
+    font-weight: 600;
+}
+
+.rsvp-member-status.pending {
+    color: #77716a;
+}
+
+.rsvp-member-status.prepared {
+    color: #625d56;
+    font-weight: 600;
+}
+
+.rsvp-member-button {
+    flex-shrink: 0;
+}
+
+.rsvp-edit-link {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #77716a;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.rsvp-edit-link:hover {
+    color: #403c37;
+}
+
+.rsvp-summary-button {
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .rsvp-member-card {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 10px;
+    }
+}
+/* RSVP summary */
+
+.rsvp-summary-person {
+    width: 100%;
+    margin: 30px auto;
+}
+
+.rsvp-summary-name {
+    max-width: 720px;
+    margin: 0 auto 14px;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.rsvp-summary-member {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 32px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.32);
+    border: 1px solid #d5d0c8;
+    border-radius: 8px;
+}
+
+.rsvp-summary-row {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 8px;
+    border-bottom: 1px solid rgba(120, 112, 102, 0.15);
+}
+
+.rsvp-summary-row:last-child {
+    border-bottom: none;
+}
+
+.rsvp-summary-event {
+    font-weight: 500;
+    text-align: center;
+}
+
+.rsvp-summary-arrow {
+    color: #918a80;
+    text-align: center;
+}
+
+.rsvp-summary-answer {
+    font-size: 14px;
+    text-align: center;
+}
+
+.rsvp-summary-answer.attending {
+    color: #477653;
+    font-weight: 600;
+}
+
+.rsvp-summary-answer.declined {
+    color: #A65F3F;
+    font-weight: 500;
+}
+
+.rsvp-summary-answer.unanswered {
+    color: #a16b42;
+}
+
+/* SUMMARY BUTTONS */
+
+.rsvp-summary-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.rsvp-summary-edit {
+    padding: 12px 24px;
+    border: 1px solid #aaa49c;
+    border-radius: 4px;
+    background: transparent;
+    color: #625d56;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.rsvp-summary-submit {
+    padding: 12px 30px;
+    border: 1px solid #625d56;
+    border-radius: 4px;
+    background: #625d56;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rsvp-summary-submit:hover {
+    background: #49443e;
+}
+
+.rsvp-summary-edit:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .rsvp-summary-member {
+        padding: 8px 12px;
+    }
+
+    .rsvp-summary-row {
+        grid-template-columns: 1fr 20px 1fr;
+        gap: 6px;
+        padding: 14px 2px;
+    }
+
+    .rsvp-summary-event,
+    .rsvp-summary-answer {
+        font-size: 12px;
+    }
+}
+.rsvp-continue-link {
+    display: inline-block;
+    padding: 8px 4px;
+    margin-top: 20px;
+    border: none;
+    background: transparent;
+    color: #625d56;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 450;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.rsvp-continue-link:hover {
+    color: #a65f3f;
 }
   </style>
 </head>
@@ -1061,133 +1322,567 @@ function renderRSVPForm(data) {
 
     container.replaceChildren();
 
-    const heading = document.createElement("h2");
-    heading.textContent = "Kindly RSVP";
+    const members = data.group_members || [];
+    const currentGuestId = window.currentGuestId;
+
+    const currentMember = members.find(
+        member => member.id === currentGuestId
+    );
+
+    if (!currentMember) {
+        container.textContent =
+            "Sorry, we couldn't load your RSVP details. Please try again.";
+        return;
+    }
+
+    // Stores responses being prepared during this RSVP session.
+    const rsvpDrafts = new Map();
+
+    // Tracks which other group members the guest has chosen to RSVP for.
+    const selectedMembers = new Set();
+
+    function getSavedResponse(member, event) {
+        return (member.rsvps || []).find(
+            rsvp => rsvp.event_id === event.id
+        )?.status || "";
+    }
+
+    function getMemberResponses(member) {
+        const draft = rsvpDrafts.get(member.id);
+
+        if (draft) return draft;
+
+        return (member.invited_events || []).map(event => ({
+            guest_id: member.id,
+            event_id: event.id,
+            status: getSavedResponse(member, event)
+        }));
+    }
+
+    function saveMemberDraft(member, form) {
+    const inputs = form.querySelectorAll("input[data-event-id]");
+
+    const responses = Array.from(inputs).map(input => ({
+        guest_id: member.id,
+        event_id: input.dataset.eventId,
+        status: input.value
+    }));
+
+    rsvpDrafts.set(member.id, responses);
+}
+
+    function createHeading(text) {
+        const heading = document.createElement("h2");
+        heading.textContent = text;
+        return heading;
+    }
+
+    function createButton(text, onClick, className = "") {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+
+        if (className) {
+            button.className = className;
+        }
+
+        button.addEventListener("click", onClick);
+        return button;
+    }
+
+    function renderEventQuestions(member, title, onBack, onContinue) {
+    container.replaceChildren();
+
+    const headingText = title === "Your RSVP"
+        ? `${member.first_name} ${member.last_name}`
+        : title;
+
+    container.appendChild(createHeading(headingText));
 
     const introduction = document.createElement("p");
     introduction.textContent =
-        "Please respond for everyone in your invitation group.";
+        "Please let us know whether you will be attending:";
+    container.appendChild(introduction);
 
     const form = document.createElement("form");
-    form.id = "group-rsvp-form";
+    form.id = "individual-rsvp-form";
 
-    (data.group_members || []).forEach(member => {
-        const memberHeading = document.createElement("h3");
-        memberHeading.textContent =
-            `${member.first_name} ${member.last_name}`;
+    const eventOrder = [
+        "Welcome Party",
+        "Ceremony",
+        "Reception"
+    ];
 
-        form.appendChild(memberHeading);
+    const sortedEvents = [...(member.invited_events || [])].sort(
+        (a, b) => {
+            const aIndex = eventOrder.indexOf(a.name);
+            const bIndex = eventOrder.indexOf(b.name);
 
-        (member.invited_events || []).forEach(event => {
-            const existingResponse = (member.rsvps || [])
-                .find(rsvp => rsvp.event_id === event.id);
-
-            const eventContainer = document.createElement("div");
-            eventContainer.className = "rsvp-event";
-
-            const eventHeading = document.createElement("p");
-            eventHeading.textContent = event.name;
-
-            const select = document.createElement("select");
-            select.required = true;
-            select.dataset.guestId = member.id;
-            select.dataset.eventId = event.id;
-
-            const options = [
-                { value: "", label: "Please select your response" },
-                { value: "attending", label: "Joyfully accepts" },
-                { value: "declined", label: "Regretfully declines" }
-            ];
-
-            options.forEach(optionData => {
-                const option = document.createElement("option");
-                option.value = optionData.value;
-                option.textContent = optionData.label;
-                select.appendChild(option);
-            });
-
-            select.value = existingResponse?.status || "";
-
-            eventContainer.append(eventHeading, select);
-            form.appendChild(eventContainer);
-        });
-    });
-
-    const submitButton = document.createElement("button");
-    submitButton.type = "submit";
-    submitButton.textContent = "Submit RSVP";
-
-    form.appendChild(submitButton);
-
-    form.addEventListener("submit", submitGroupRSVPs);
-
-    container.append(heading, introduction, form);
-}
-async function submitGroupRSVPs(event) {
-    event.preventDefault();
-
-    const form = document.getElementById("group-rsvp-form");
-    const submitButton = form.querySelector('button[type="submit"]');
-    const selects = form.querySelectorAll("select[data-guest-id]");
-
-    const responses = Array.from(selects).map(select => ({
-        guest_id: select.dataset.guestId,
-        event_id: select.dataset.eventId,
-        status: select.value
-    }));
-
-    if (responses.length === 0) {
-        alert("There are no event responses to submit.");
-        return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
-
-    const { data, error } = await window.supabaseClient.rpc(
-        "submit_group_rsvps",
-        {
-            p_guest_id: window.currentGuestId,
-            p_responses: responses
+            return (aIndex === -1 ? 999 : aIndex) -
+                   (bIndex === -1 ? 999 : bIndex);
         }
     );
 
-    if (error) {
-        console.error("RSVP submission error:", error);
-        alert("Sorry, we couldn't save your RSVP. Please try again.");
-        submitButton.disabled = false;
-        submitButton.textContent = "Submit RSVP";
-        return;
-    }
-
-    alert("Thank you! Your group's RSVP responses have been saved.");
-
-    // Update the saved responses in the current portal data.
-    responses.forEach(response => {
-        const member = window.currentGuestPortal.group_members
-            .find(person => person.id === response.guest_id);
-
-        if (!member) return;
-
-        member.rsvps = member.rsvps || [];
-
-        const existing = member.rsvps.find(
-            rsvp => rsvp.event_id === response.event_id
+    sortedEvents.forEach(event => {
+        const existingResponse = getMemberResponses(member).find(
+            response => response.event_id === event.id
         );
 
-        if (existing) {
-            existing.status = response.status;
-        } else {
-            member.rsvps.push({
-                event_id: response.event_id,
-                status: response.status
+        const eventContainer = document.createElement("div");
+        eventContainer.className = "rsvp-event";
+
+        const eventHeading = document.createElement("p");
+        eventHeading.className = "rsvp-event-heading";
+        eventHeading.textContent = event.name;
+
+        const responseInput = document.createElement("input");
+        responseInput.type = "hidden";
+        responseInput.dataset.eventId = event.id;
+        responseInput.value = existingResponse?.status || "";
+
+        const choices = document.createElement("div");
+        choices.className = "rsvp-choice-group";
+
+        function createChoice(label, value) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.className = "rsvp-choice";
+
+            if (responseInput.value === value) {
+                button.classList.add("selected");
+                button.setAttribute("aria-pressed", "true");
+            } else {
+                button.setAttribute("aria-pressed", "false");
+            }
+
+            button.addEventListener("click", () => {
+                responseInput.value = value;
+
+                choices.querySelectorAll(".rsvp-choice").forEach(
+                    choice => {
+                        choice.classList.remove("selected");
+                        choice.setAttribute("aria-pressed", "false");
+                    }
+                );
+
+                button.classList.add("selected");
+                button.setAttribute("aria-pressed", "true");
             });
+
+            return button;
         }
+
+        choices.append(
+            createChoice("Accept", "attending"),
+            createChoice("Decline", "declined")
+        );
+
+        eventContainer.append(
+            eventHeading,
+            choices,
+            responseInput
+        );
+
+        form.appendChild(eventContainer);
     });
 
-    submitButton.disabled = false;
-    submitButton.textContent = "Update RSVP";
+    const actions = document.createElement("div");
+    actions.className = "rsvp-actions";
+
+    const continueButton = document.createElement("button");
+continueButton.type = "submit";
+continueButton.textContent = "Continue";
+continueButton.className = "rsvp-continue-link";
+continueButton.textContent = "Continue →";
+
+    actions.appendChild(continueButton);
+    form.appendChild(actions);
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const inputs = form.querySelectorAll("input[data-event-id]");
+
+        const unanswered = Array.from(inputs).some(
+            input => !input.value
+        );
+
+        if (unanswered) {
+            alert("Please select Accept or Decline for each event.");
+            return;
+        }
+
+        saveMemberDraft(member, form);
+        onContinue();
+    });
+
+    container.appendChild(form);
 }
+
+    function getResponseLabel(member) {
+        const events = member.invited_events || [];
+
+        if (events.length === 0) return "No invited events";
+
+        const answered = events.filter(event =>
+            getSavedResponse(member, event)
+        ).length;
+
+        if (answered === 0) return "Awaiting RSVP";
+        if (answered === events.length) return "RSVP submitted";
+
+        return "Partially completed";
+    }
+
+   function renderGroupStep() {
+    container.replaceChildren();
+
+    container.appendChild(
+        createHeading("RSVPs for other members of your group?")
+    );
+
+    const otherMembers = members.filter(
+    member => member.id !== currentGuestId
+);
+
+const allOtherMembersHaveResponded = otherMembers.every(member => {
+    const invitedEvents = member.invited_events || [];
+
+    return invitedEvents.length > 0 &&
+        invitedEvents.every(event => getSavedResponse(member, event));
+});
+
+if (
+    otherMembers.length === 0 ||
+    allOtherMembersHaveResponded
+) {
+    renderSummary();
+    return;
+}
+
+    otherMembers.forEach(member => {
+        const memberContainer = document.createElement("div");
+        memberContainer.className = "rsvp-member-card";
+
+        const name = document.createElement("h3");
+        name.className = "rsvp-member-name";
+        name.textContent =
+            `${member.first_name} ${member.last_name}`;
+
+        const alreadySubmitted =
+            (member.invited_events || []).length > 0 &&
+            (member.invited_events || []).every(event =>
+                getSavedResponse(member, event)
+            );
+
+        const status = document.createElement("p");
+        status.className = "rsvp-member-status";
+
+        const openMemberRSVP = () => {
+            renderEventQuestions(
+                member,
+                `RSVP for ${member.first_name} ${member.last_name}`,
+                renderGroupStep,
+                () => {
+                    selectedMembers.add(member.id);
+                    renderGroupStep();
+                }
+            );
+        };
+
+        if (selectedMembers.has(member.id)) {
+            status.textContent = "Responses ready to submit";
+            status.classList.add("prepared");
+
+            const editButton = createButton(
+                "Edit response",
+                openMemberRSVP,
+                "rsvp-edit-link"
+            );
+
+            memberContainer.append(name, status, editButton);
+
+        } else if (alreadySubmitted) {
+            status.textContent = "Guest RSVP already submitted";
+            status.classList.add("submitted");
+
+            const editButton = createButton(
+                "Edit response",
+                openMemberRSVP,
+                "rsvp-edit-link"
+            );
+
+            memberContainer.append(name, status, editButton);
+
+        } else {
+            status.textContent = "Awaiting RSVP";
+            status.classList.add("pending");
+
+            const rsvpButton = createButton(
+                "RSVP for this guest",
+                openMemberRSVP,
+                "rsvp-member-button"
+            );
+
+            memberContainer.append(name, status, rsvpButton);
+        }
+
+        container.appendChild(memberContainer);
+    });
+
+    const noButton = createButton(
+        "No, RSVP for myself only",
+        renderSummary,
+        "rsvp-summary-button"
+    );
+
+    container.appendChild(noButton);
+}
+
+    function renderResponseList(member, responses) {
+    const section = document.createElement("div");
+    section.className = "rsvp-summary-person";
+
+    // Guest name sits outside and above the response card.
+    const heading = document.createElement("h3");
+    heading.className = "rsvp-summary-name";
+    heading.textContent =
+        `${member.first_name} ${member.last_name}`;
+
+    section.appendChild(heading);
+
+    const card = document.createElement("div");
+    card.className = "rsvp-summary-member";
+
+    const eventOrder = [
+        "Welcome Party",
+        "Ceremony",
+        "Reception"
+    ];
+
+    const sortedEvents = [...(member.invited_events || [])].sort(
+        (a, b) => {
+            const aIndex = eventOrder.indexOf(a.name);
+            const bIndex = eventOrder.indexOf(b.name);
+
+            return (aIndex === -1 ? 999 : aIndex) -
+                   (bIndex === -1 ? 999 : bIndex);
+        }
+    );
+
+    sortedEvents.forEach(event => {
+        const response = responses.find(
+            item => item.event_id === event.id
+        );
+
+        const row = document.createElement("div");
+        row.className = "rsvp-summary-row";
+
+        const eventName = document.createElement("span");
+        eventName.className = "rsvp-summary-event";
+        eventName.textContent = event.name;
+
+        const arrow = document.createElement("span");
+        arrow.className = "rsvp-summary-arrow";
+        arrow.textContent = "→";
+
+        const answer = document.createElement("span");
+        answer.className = "rsvp-summary-answer";
+
+        if (response?.status === "attending") {
+            answer.textContent = "Attending";
+            answer.classList.add("attending");
+        } else if (response?.status === "declined") {
+            answer.textContent = "Regretfully declined";
+            answer.classList.add("declined");
+        } else {
+            answer.textContent = "No response";
+            answer.classList.add("unanswered");
+        }
+
+        row.append(eventName, arrow, answer);
+        card.appendChild(row);
+    });
+
+    section.appendChild(card);
+
+    return section;
+}
+
+    function renderSummary() {
+    container.replaceChildren();
+
+    container.appendChild(
+        createHeading("Review your RSVPs")
+    );
+
+    const introduction = document.createElement("p");
+    introduction.textContent =
+        "Please review your responses before submitting.";
+    container.appendChild(introduction);
+
+    // Always show the logged-in guest.
+    container.appendChild(
+        renderResponseList(
+            currentMember,
+            rsvpDrafts.get(currentGuestId) || []
+        )
+    );
+
+    // Only show other guests whose RSVPs were completed
+    // during this session.
+    members
+        .filter(member =>
+            member.id !== currentGuestId &&
+            selectedMembers.has(member.id)
+        )
+        .forEach(member => {
+            container.appendChild(
+                renderResponseList(
+                    member,
+                    rsvpDrafts.get(member.id) || []
+                )
+            );
+        });
+
+    const actions = document.createElement("div");
+    actions.className = "rsvp-summary-actions";
+
+    const editButton = createButton(
+        "Edit response",
+        () => {
+            renderEventQuestions(
+                currentMember,
+                "Your RSVP",
+                () => {},
+                renderGroupStep
+            );
+        },
+        "rsvp-summary-edit"
+    );
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "button";
+    submitButton.textContent = "Submit";
+
+    submitButton.className = "rsvp-summary-submit";
+
+    submitButton.addEventListener("click", () => {
+        submitFinalRSVP(submitButton);
+    });
+
+    actions.append(editButton, submitButton);
+    container.appendChild(actions);
+}
+
+    async function submitFinalRSVP(submitButton) {
+        const responses = [
+            ...(rsvpDrafts.get(currentGuestId) || [])
+        ];
+
+        // Only include other members the guest explicitly selected.
+        selectedMembers.forEach(memberId => {
+            responses.push(...(rsvpDrafts.get(memberId) || []));
+        });
+
+        if (responses.length === 0 || responses.some(
+            response => !response.status
+        )) {
+            alert("Please complete the required RSVP responses.");
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        const { data: result, error } =
+            await window.supabaseClient.rpc(
+                "submit_group_rsvps",
+                {
+                    p_guest_id: currentGuestId,
+                    p_responses: responses
+                }
+            );
+
+        if (error) {
+            console.error("RSVP submission error:", error);
+            alert(
+                "Sorry, we couldn't save your RSVP. Please try again."
+            );
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit RSVP";
+            return;
+        }
+
+        // Update the locally stored portal data with the saved responses.
+        responses.forEach(response => {
+            const member = members.find(
+                person => person.id === response.guest_id
+            );
+
+            if (!member) return;
+
+            member.rsvps = member.rsvps || [];
+
+            const existing = member.rsvps.find(
+                rsvp => rsvp.event_id === response.event_id
+            );
+
+            if (existing) {
+                existing.status = response.status;
+            } else {
+                member.rsvps.push({
+                    event_id: response.event_id,
+                    status: response.status
+                });
+            }
+        });
+
+        container.replaceChildren();
+
+        container.appendChild(
+            createHeading("Thank you for your RSVP!")
+        );
+
+        const confirmation = document.createElement("p");
+        confirmation.textContent =
+            "Your responses have been saved successfully.";
+        container.appendChild(confirmation);
+
+        const editButton = createButton(
+            "Review or update RSVPs",
+            () => {
+                rsvpDrafts.clear();
+                selectedMembers.clear();
+                renderEventQuestions(
+                    currentMember,
+                    "Your RSVP",
+                    () => renderEventQuestions(
+                        currentMember,
+                        "Your RSVP",
+                        () => {},
+                        renderGroupStep
+                    ),
+                    renderGroupStep
+                );
+            }
+        );
+        editButton.className = "rsvp-continue-link";
+
+        container.appendChild(editButton);
+    }
+
+    // Start with the logged-in guest's own RSVP.
+    renderEventQuestions(
+        currentMember,
+        "Your RSVP",
+        () => {},
+        renderGroupStep
+    );
+}
+
     async function loadGuestPortal(guestId) {
       guestMessage.textContent = "Finding your invitation...";
       guestResultsContainer.replaceChildren();
