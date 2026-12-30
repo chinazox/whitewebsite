@@ -53,7 +53,9 @@ function showPage(pageKey) {
 
     pageTitle.textContent = page.title;
 
-    if (pageKey === "guests") {
+    if (pageKey === "overview") {
+    renderOverviewPage();
+} else if (pageKey === "guests") {
     renderGuestsPage();
 } else if (pageKey === "tags") {
     renderTagsPage();
@@ -61,20 +63,542 @@ function showPage(pageKey) {
     renderEventsPage();
 } else {
     dashboardContent.innerHTML = `
-            <div class="welcome-section">
-                <h2>${page.heading}</h2>
-                <p>${page.description}</p>
-            </div>
-            <div class="dashboard-section">
-                <h3>${page.title}</h3>
-                <p>This section is ready for us to build.</p>
-            </div>
-        `;
-    }
+        <div class="welcome-section">
+            <h2>${page.heading}</h2>
+            <p>${page.description}</p>
+        </div>
+        <div class="dashboard-section">
+            <h3>${page.title}</h3>
+            <p>This section is ready for us to build.</p>
+        </div>
+    `;
+}
 
     navLinks.forEach(link => {
         link.classList.toggle("active", link.dataset.page === pageKey);
     });
+}
+
+
+async function renderOverviewPage() {
+    dashboardContent.innerHTML = `
+        <div class="welcome-section">
+            <h2>Wedding overview</h2>
+            <p>Track your guests and monitor responses across every event.</p>
+        </div>
+
+        <div id="overview-statistics">
+            <p>Loading RSVP statistics...</p>
+        </div>
+
+        <div class="dashboard-section">
+            <h3>Event breakdown</h3>
+            <p>Select an event to see its guest responses.</p>
+            <div id="overview-event-cards"></div>
+        </div>
+
+<div class="dashboard-section">
+    <h3>Guest breakdown</h3>
+    <p>
+        View each guest's RSVP status across all wedding events.
+    </p>
+    <div id="overview-guest-breakdown">
+        <p>Loading guest breakdown...</p>
+    </div>
+</div>
+
+        <div class="dashboard-section" id="overview-event-details">
+            <p>Select an event above to view its guest list.</p>
+        </div>
+    `;
+
+    const statisticsContainer =
+        document.getElementById("overview-statistics");
+
+    const eventCardsContainer =
+        document.getElementById("overview-event-cards");
+
+    const detailsContainer =
+        document.getElementById("overview-event-details");
+
+    const [
+        guestResult,
+        eventResult,
+        tagResult,
+        guestTagResult,
+        groupTagResult,
+        assignmentResult,
+        rsvpResult
+    ] = await Promise.all([
+        window.supabaseClient
+            .from("guests")
+            .select("id, first_name, last_name, invitation_group_id"),
+
+        window.supabaseClient
+            .from("events")
+            .select("id, event_name")
+            .order("event_name"),
+
+        window.supabaseClient
+            .from("tags")
+            .select("id, name")
+            .order("name"),
+
+        window.supabaseClient
+            .from("guest_tags")
+            .select("guest_id, tag_id"),
+
+        window.supabaseClient
+            .from("group_tags")
+            .select("group_id, tag_id"),
+
+        window.supabaseClient
+            .from("tag_events")
+            .select("event_id, tag_id"),
+
+        window.supabaseClient
+            .from("rsvps")
+            .select("guest_id, event_id, status")
+    ]);
+
+    const error =
+        guestResult.error ||
+        eventResult.error ||
+        tagResult.error ||
+        guestTagResult.error ||
+        groupTagResult.error ||
+        assignmentResult.error ||
+        rsvpResult.error;
+
+    if (error) {
+        statisticsContainer.innerHTML = `
+            <p>Unable to load RSVP data:
+                ${escapeHTML(error.message)}
+            </p>
+        `;
+        return;
+    }
+
+    const overviewGuests = guestResult.data || [];
+    const overviewEvents = eventResult.data || [];
+    const overviewTags = tagResult.data || [];
+    const guestTags = guestTagResult.data || [];
+    const groupTags = groupTagResult.data || [];
+    const tagEvents = assignmentResult.data || [];
+    const rsvps = rsvpResult.data || [];
+
+    const guestTagMap = new Map();
+    guestTags.forEach(row => {
+        if (!guestTagMap.has(row.guest_id)) {
+            guestTagMap.set(row.guest_id, []);
+        }
+        guestTagMap.get(row.guest_id).push(row.tag_id);
+    });
+
+    const groupTagMap = new Map();
+    groupTags.forEach(row => {
+        if (!groupTagMap.has(row.group_id)) {
+            groupTagMap.set(row.group_id, []);
+        }
+        groupTagMap.get(row.group_id).push(row.tag_id);
+    });
+
+    const invitedEventIds = new Map();
+
+    overviewGuests.forEach(guest => {
+        const assignedTags = guest.invitation_group_id
+            ? (groupTagMap.get(guest.invitation_group_id) || [])
+            : (guestTagMap.get(guest.id) || []);
+
+        const invitedEvents = tagEvents
+            .filter(row => assignedTags.includes(row.tag_id))
+            .map(row => row.event_id);
+
+        invitedEventIds.set(
+            guest.id,
+            [...new Set(invitedEvents)]
+        );
+    });
+
+    const rsvpMap = new Map();
+
+    rsvps.forEach(rsvp => {
+        rsvpMap.set(
+            `${rsvp.guest_id}:${rsvp.event_id}`,
+            rsvp.status
+        );
+    });
+
+    const invitedGuests = overviewGuests.filter(guest =>
+        (invitedEventIds.get(guest.id) || []).length > 0
+    );
+
+    const respondedGuests = invitedGuests.filter(guest => {
+        const eventIds = invitedEventIds.get(guest.id) || [];
+
+        return eventIds.every(eventId =>
+            rsvpMap.has(`${guest.id}:${eventId}`)
+        );
+    });
+
+    const awaitingGuests = invitedGuests.filter(guest => {
+        const eventIds = invitedEventIds.get(guest.id) || [];
+
+        return eventIds.every(eventId =>
+            !rsvpMap.has(`${guest.id}:${eventId}`)
+        );
+    });
+
+    statisticsContainer.innerHTML = `
+        <div class="guest-form-fields">
+            <div class="guest-form-card">
+                <h3>${invitedGuests.length}</h3>
+                <p>Guests invited</p>
+            </div>
+
+            <div class="guest-form-card">
+                <h3>${respondedGuests.length}</h3>
+                <p>Responses received</p>
+            </div>
+
+            <div class="guest-form-card">
+                <h3>${awaitingGuests.length}</h3>
+                <p>Awaiting response</p>
+            </div>
+        </div>
+    `;
+
+        const breakdownContainer = document.getElementById(
+        "overview-guest-breakdown"
+    );
+
+    const breakdownEvents = [
+        "Welcome Party",
+        "Ceremony",
+        "Reception",
+        "After Party"
+    ].map(name =>
+        overviewEvents.find(event =>
+            event.event_name.toLowerCase() === name.toLowerCase()
+        )
+    ).filter(Boolean);
+
+    breakdownContainer.innerHTML = `
+        <div style="overflow-x: auto;">
+            <table class="guest-breakdown-table">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        ${breakdownEvents.map(event => `
+                            <th>${escapeHTML(event.event_name)}</th>
+                        `).join("")}
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${invitedGuests
+                        .slice()
+                        .sort((a, b) =>
+                            a.last_name.localeCompare(b.last_name) ||
+                            a.first_name.localeCompare(b.first_name)
+                        )
+                        .map(guest => {
+                            const invitedIds =
+                                invitedEventIds.get(guest.id) || [];
+
+                            const hasResponse = breakdownEvents.some(event =>
+                                rsvpMap.has(`${guest.id}:${event.id}`)
+                            );
+
+                            return `
+                                <tr>
+                                    <td>
+                                        ${escapeHTML(guest.first_name)}
+                                        ${escapeHTML(guest.last_name)}
+                                    </td>
+
+                                    ${breakdownEvents.map(event => {
+                                        if (!invitedIds.includes(event.id)) {
+                                            return "<td></td>";
+                                        }
+
+                                        const status = rsvpMap.get(
+                                            `${guest.id}:${event.id}`
+                                        );
+
+                                        const symbol = {
+                                            attending: "✓",
+                                            declined: "✕"
+                                        }[status] || "—";
+
+                                        return `<td>${symbol}</td>`;
+                                    }).join("")}
+
+                                    <td>
+                                        ${hasResponse ? `
+                                            <button
+                                                type="button"
+                                                class="text-button delete-button"
+                                                data-delete-guest-rsvp="${guest.id}"
+                                            >
+                                                Delete response
+                                            </button>
+                                        ` : "—"}
+                                    </td>
+                                </tr>
+                            `;
+                        }).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+
+    breakdownContainer
+        .querySelectorAll("[data-delete-guest-rsvp]")
+        .forEach(button => {
+            button.addEventListener("click", async () => {
+                const guestId = button.dataset.deleteGuestRsvp;
+
+                const guest = invitedGuests.find(item =>
+                    item.id === guestId
+                );
+
+                if (!guest) return;
+
+                const confirmed = confirm(
+                    `Delete ALL RSVP responses for ${guest.first_name} ${guest.last_name}?`
+                );
+
+                if (!confirmed) return;
+
+                button.disabled = true;
+                button.textContent = "Deleting...";
+
+                const { error } = await window.supabaseClient
+                    .from("rsvps")
+                    .delete()
+                    .eq("guest_id", guestId);
+
+                if (error) {
+                    alert(`Unable to delete responses: ${error.message}`);
+                    button.disabled = false;
+                    button.textContent = "Delete response";
+                    return;
+                }
+
+                alert("All RSVP responses for this guest have been deleted.");
+
+                await renderOverviewPage();
+            });
+        });
+        
+    function renderEventDetails(event) {
+        const eventGuests = invitedGuests.filter(guest =>
+            (invitedEventIds.get(guest.id) || [])
+                .includes(event.id)
+        );
+
+        const attending = eventGuests.filter(guest =>
+            rsvpMap.get(`${guest.id}:${event.id}`) === "attending"
+        ).length;
+
+        const declined = eventGuests.filter(guest =>
+            rsvpMap.get(`${guest.id}:${event.id}`) === "declined"
+        ).length;
+
+        const awaiting = eventGuests.length - attending - declined;
+
+        const tagOptions = overviewTags.filter(tag =>
+            eventGuests.some(guest => {
+                const assignedTags = guest.invitation_group_id
+                    ? (groupTagMap.get(guest.invitation_group_id) || [])
+                    : (guestTagMap.get(guest.id) || []);
+
+                return assignedTags.includes(tag.id);
+            })
+        );
+
+        detailsContainer.innerHTML = `
+            <h3>${escapeHTML(event.event_name)}</h3>
+
+            <p>
+                ${attending} attending ·
+                ${declined} declined ·
+                ${awaiting} awaiting
+            </p>
+
+            <div class="guest-filters">
+                <div>
+                    <label for="overview-tag-filter">Filter by tag</label>
+                    <select id="overview-tag-filter">
+                        <option value="">All tags</option>
+                        ${tagOptions.map(tag => `
+                            <option value="${tag.id}">
+                                ${escapeHTML(tag.name)}
+                            </option>
+                        `).join("")}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="overview-status-filter">Filter by response</label>
+                    <select id="overview-status-filter">
+                        <option value="">All responses</option>
+                        <option value="attending">Accepted</option>
+                        <option value="declined">Declined</option>
+                        <option value="awaiting">Awaiting response</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="overview-guest-list"></div>
+        `;
+
+        const tagFilter =
+            document.getElementById("overview-tag-filter");
+
+        const statusFilter =
+            document.getElementById("overview-status-filter");
+
+        const guestList =
+            document.getElementById("overview-guest-list");
+
+        function renderFilteredGuests() {
+            const selectedTag = tagFilter.value;
+            const selectedStatus = statusFilter.value;
+
+            const filteredGuests = eventGuests.filter(guest => {
+                const assignedTags = guest.invitation_group_id
+                    ? (groupTagMap.get(guest.invitation_group_id) || [])
+                    : (guestTagMap.get(guest.id) || []);
+
+                const status = rsvpMap.get(
+                    `${guest.id}:${event.id}`
+                ) || "awaiting";
+
+                const matchesTag =
+                    !selectedTag ||
+                    assignedTags.includes(selectedTag);
+
+                const matchesStatus =
+                    !selectedStatus ||
+                    status === selectedStatus;
+
+                return matchesTag && matchesStatus;
+            });
+
+            if (!filteredGuests.length) {
+                guestList.innerHTML = "<p>No matching guests found.</p>";
+                return;
+            }
+
+            guestList.innerHTML = `
+                <div class="guest-table">
+                    <div class="guest-table-header">
+                        <span>Guest name</span>
+                        <span>Tag</span>
+                        <span>Response</span>
+                    </div>
+
+                    ${filteredGuests.map(guest => {
+                        const assignedTags = guest.invitation_group_id
+                            ? (groupTagMap.get(guest.invitation_group_id) || [])
+                            : (guestTagMap.get(guest.id) || []);
+
+                        const guestTagNames = overviewTags
+                            .filter(tag => assignedTags.includes(tag.id))
+                            .map(tag => escapeHTML(tag.name))
+                            .join(", ");
+
+                        const status = rsvpMap.get(
+                            `${guest.id}:${event.id}`
+                        ) || "awaiting";
+
+                        const statusLabel = {
+                            attending: "Accepted",
+                            declined: "Declined",
+                            awaiting: "Awaiting response"
+                        }[status] || status;
+
+                        return `
+                            <div class="guest-table-row">
+                                <strong>
+                                    ${escapeHTML(guest.first_name)}
+                                    ${escapeHTML(guest.last_name)}
+                                </strong>
+
+                                <span>${guestTagNames || "—"}</span>
+
+                                <span>
+    ${statusLabel}
+    ${status !== "awaiting" ? `
+        <button
+            type="button"
+            class="text-button delete-button"
+            data-delete-rsvp-guest="${guest.id}"
+            data-delete-rsvp-event="${event.id}"
+        >
+            Delete response
+        </button>
+    ` : ""}
+</span>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        tagFilter.addEventListener("change", renderFilteredGuests);
+        statusFilter.addEventListener("change", renderFilteredGuests);
+
+        renderFilteredGuests();
+    }
+
+    eventCardsContainer.innerHTML = overviewEvents.map(event => {
+        const eventGuests = invitedGuests.filter(guest =>
+            (invitedEventIds.get(guest.id) || [])
+                .includes(event.id)
+        );
+
+        const attending = eventGuests.filter(guest =>
+            rsvpMap.get(`${guest.id}:${event.id}`) === "attending"
+        ).length;
+
+        const declined = eventGuests.filter(guest =>
+            rsvpMap.get(`${guest.id}:${event.id}`) === "declined"
+        ).length;
+
+        const awaiting = eventGuests.length - attending - declined;
+
+        return `
+            <button
+                type="button"
+                class="event-option"
+                data-overview-event="${event.id}"
+            >
+                <strong>${escapeHTML(event.event_name)}</strong>
+                <span>
+                    ${attending} attending ·
+                    ${declined} declined ·
+                    ${awaiting} awaiting
+                </span>
+            </button>
+        `;
+    }).join("");
+
+    eventCardsContainer
+        .querySelectorAll("[data-overview-event]")
+        .forEach(button => {
+            button.addEventListener("click", () => {
+                const event = overviewEvents.find(item =>
+                    item.id === button.dataset.overviewEvent
+                );
+
+                if (event) renderEventDetails(event);
+            });
+        });
 }
 
 async function renderGuestsPage() {

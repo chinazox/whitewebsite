@@ -413,6 +413,9 @@
   padding: 0.8rem 2rem;
   margin-top: 1.2rem;
 }
+[hidden] {
+    display: none !important;
+}
   </style>
 </head>
 <body>
@@ -446,6 +449,9 @@
 
     </div>
   </div>
+  <!-- PERSONALised GUEST PORTAL -->
+<div id="guest-portal" hidden>
+</div>
   <!-- Reusable line-drawn leaf branch (drawn once, used several times below) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -581,13 +587,11 @@
       <a class="map-link print-url" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Stock+Brook+Manor+Golf+and+Country+Club+CM12+0SP">Get Directions →</a>
     </p>
 
-    <div class="rsvp-card">
-      <p>Please RSVP using the form below.<br>
-         If it doesn't load, you can <a class="print-url" target="_blank" rel="noopener"
-         href="https://docs.google.com/forms/d/e/1FAIpQLSfyuAzoy8_gw3WZ5YWA90jFQOMV_r2YWV8M1b2_g1jGm_oguQ/viewform">open the RSVP form here</a>.</p>
-      <iframe class="rsvp-frame" loading="lazy" title="RSVP form"
-        src="https://docs.google.com/forms/d/e/1FAIpQLSfyuAzoy8_gw3WZ5YWA90jFQOMV_r2YWV8M1b2_g1jGm_oguQ/viewform?embedded=true">Loading…</iframe>
+   <div class="rsvp-card">
+    <div id="rsvp-form-container">
+        <p>Please access your personalised invitation to RSVP.</p>
     </div>
+</div>
   </section>
 
 <!-- ===================== DRESS CODE ===================== -->
@@ -796,6 +800,196 @@
     guestResultsContainer.style.marginTop = "1rem";
     guestForm.appendChild(guestResultsContainer);
 
+
+function renderGuestPortal(data) {
+console.log("RENDER GUEST PORTAL RUNNING");
+    const portal = document.getElementById("guest-portal");
+    const guestGate = document.getElementById("guest-gate");
+
+    // Find the selected guest's invitation details.
+    const guestEvents = (data.group_members || [])
+        .find(member => member.id === data.guest.id)?.invited_events || [];
+
+    portal.replaceChildren();
+
+    const heading = document.createElement("h1");
+    heading.textContent = `Welcome, ${data.guest.first_name}`;
+
+    const introduction = document.createElement("p");
+    introduction.textContent =
+        "We're so excited to celebrate with you. Here's your personalised wedding information.";
+
+    const eventsHeading = document.createElement("h2");
+    eventsHeading.textContent = "Your invited events";
+
+    const eventsList = document.createElement("ul");
+
+    guestEvents.forEach(event => {
+        const item = document.createElement("li");
+        item.textContent = event.name;
+        eventsList.appendChild(item);
+    });
+
+    const pagesHeading = document.createElement("h2");
+    pagesHeading.textContent = "Explore your wedding portal";
+
+    const pagesList = document.createElement("ul");
+
+    (data.pages || []).forEach(page => {
+        const item = document.createElement("li");
+        item.textContent = page.title;
+        pagesList.appendChild(item);
+    });
+
+    portal.append(
+        heading,
+        introduction,
+        eventsHeading,
+        eventsList,
+        pagesHeading,
+        pagesList
+    );
+
+    guestGate.hidden = true;
+    portal.hidden = false;
+
+    renderRSVPForm(data);
+}
+
+function renderRSVPForm(data) {
+    const container = document.getElementById("rsvp-form-container");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Kindly RSVP";
+
+    const introduction = document.createElement("p");
+    introduction.textContent =
+        "Please respond for everyone in your invitation group.";
+
+    const form = document.createElement("form");
+    form.id = "group-rsvp-form";
+
+    (data.group_members || []).forEach(member => {
+        const memberHeading = document.createElement("h3");
+        memberHeading.textContent =
+            `${member.first_name} ${member.last_name}`;
+
+        form.appendChild(memberHeading);
+
+        (member.invited_events || []).forEach(event => {
+            const existingResponse = (member.rsvps || [])
+                .find(rsvp => rsvp.event_id === event.id);
+
+            const eventContainer = document.createElement("div");
+            eventContainer.className = "rsvp-event";
+
+            const eventHeading = document.createElement("p");
+            eventHeading.textContent = event.name;
+
+            const select = document.createElement("select");
+            select.required = true;
+            select.dataset.guestId = member.id;
+            select.dataset.eventId = event.id;
+
+            const options = [
+                { value: "", label: "Please select your response" },
+                { value: "attending", label: "Joyfully accepts" },
+                { value: "declined", label: "Regretfully declines" }
+            ];
+
+            options.forEach(optionData => {
+                const option = document.createElement("option");
+                option.value = optionData.value;
+                option.textContent = optionData.label;
+                select.appendChild(option);
+            });
+
+            select.value = existingResponse?.status || "";
+
+            eventContainer.append(eventHeading, select);
+            form.appendChild(eventContainer);
+        });
+    });
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "Submit RSVP";
+
+    form.appendChild(submitButton);
+
+    form.addEventListener("submit", submitGroupRSVPs);
+
+    container.append(heading, introduction, form);
+}
+async function submitGroupRSVPs(event) {
+    event.preventDefault();
+
+    const form = document.getElementById("group-rsvp-form");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const selects = form.querySelectorAll("select[data-guest-id]");
+
+    const responses = Array.from(selects).map(select => ({
+        guest_id: select.dataset.guestId,
+        event_id: select.dataset.eventId,
+        status: select.value
+    }));
+
+    if (responses.length === 0) {
+        alert("There are no event responses to submit.");
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Submitting...";
+
+    const { data, error } = await window.supabaseClient.rpc(
+        "submit_group_rsvps",
+        {
+            p_guest_id: window.currentGuestId,
+            p_responses: responses
+        }
+    );
+
+    if (error) {
+        console.error("RSVP submission error:", error);
+        alert("Sorry, we couldn't save your RSVP. Please try again.");
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit RSVP";
+        return;
+    }
+
+    alert("Thank you! Your group's RSVP responses have been saved.");
+
+    // Update the saved responses in the current portal data.
+    responses.forEach(response => {
+        const member = window.currentGuestPortal.group_members
+            .find(person => person.id === response.guest_id);
+
+        if (!member) return;
+
+        member.rsvps = member.rsvps || [];
+
+        const existing = member.rsvps.find(
+            rsvp => rsvp.event_id === response.event_id
+        );
+
+        if (existing) {
+            existing.status = response.status;
+        } else {
+            member.rsvps.push({
+                event_id: response.event_id,
+                status: response.status
+            });
+        }
+    });
+
+    submitButton.disabled = false;
+    submitButton.textContent = "Update RSVP";
+}
     async function loadGuestPortal(guestId) {
       guestMessage.textContent = "Finding your invitation...";
       guestResultsContainer.replaceChildren();
@@ -814,10 +1008,13 @@
 
       // Keep the guest's invitation details ready for the access system.
       window.currentGuestPortal = data;
+      console.log("GUEST PORTAL DATA:", data);
       window.currentGuestId = guestId;
 
       guestMessage.textContent =
         `Thank you, ${data.guest.first_name}. Your name has been recognised.`;
+        renderGuestPortal(data);
+        console.log("PORTAL RENDER CALLED", data);
     }
 
     async function searchGuestName(name) {
