@@ -680,6 +680,48 @@
 .rsvp-continue-link:hover {
     color: #a65f3f;
 }
+/* PERSONALised GUEST WELCOME */
+
+#guest-portal {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 1.2rem;
+    text-align: center;
+}
+
+#guest-portal h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+}
+
+#guest-portal p {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text);
+    margin: 0;
+}
+.guest-welcome-message {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--text);
+    margin: 0;
+}
+
+.guest-welcome-name {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--ink);
+    display: inline;
+}
   </style>
 </head>
 <body>
@@ -1247,67 +1289,40 @@ function initialisePageNavigation() {
 }
 
 function renderGuestPortal(data) {
-console.log("RENDER GUEST PORTAL RUNNING");
 
     renderNavigation(data);
 
     initialisePageNavigation();
 
-const firstPage = document.querySelector(
-    "#site-navigation-links a"
-);
+    const firstPage = document.querySelector(
+        "#site-navigation-links a"
+    );
 
-if (firstPage) {
-    showPage(firstPage.getAttribute("href").replace("#", ""));
-}
+    if (firstPage) {
+        showPage(firstPage.getAttribute("href").replace("#", ""));
+    }
 
-console.log("PERSONALISED PAGES:", data.pages);
     const portal = document.getElementById("guest-portal");
     const guestGate = document.getElementById("guest-gate");
 
-    // Find the selected guest's invitation details.
-    const guestEvents = (data.group_members || [])
-        .find(member => member.id === data.guest.id)?.invited_events || [];
-
     portal.replaceChildren();
 
-    const heading = document.createElement("h1");
-    heading.textContent = `Welcome, ${data.guest.first_name}`;
+    const welcome = document.createElement("p");
+welcome.className = "guest-welcome-message";
 
-    const introduction = document.createElement("p");
-    introduction.textContent =
-        "We're so excited to celebrate with you. Here's your personalised wedding information.";
+const guestName = document.createElement("span");
+guestName.className = "guest-welcome-name";
+guestName.textContent = `${data.guest.first_name}!`;
 
-    const eventsHeading = document.createElement("h2");
-    eventsHeading.textContent = "Your invited events";
+welcome.append(
+    document.createTextNode("Welcome, "),
+    guestName,
+    document.createTextNode(
+        " We are so excited to celebrate with you."
+    )
+);
 
-    const eventsList = document.createElement("ul");
-
-    guestEvents.forEach(event => {
-        const item = document.createElement("li");
-        item.textContent = event.name;
-        eventsList.appendChild(item);
-    });
-
-    const pagesHeading = document.createElement("h2");
-    pagesHeading.textContent = "Explore your wedding portal";
-
-    const pagesList = document.createElement("ul");
-
-    (data.pages || []).forEach(page => {
-        const item = document.createElement("li");
-        item.textContent = page.title;
-        pagesList.appendChild(item);
-    });
-
-    portal.append(
-        heading,
-        introduction,
-        eventsHeading,
-        eventsList,
-        pagesHeading,
-        pagesList
-    );
+portal.appendChild(welcome);
 
     guestGate.hidden = true;
     portal.hidden = false;
