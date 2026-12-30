@@ -358,6 +358,12 @@
 .guest-gate-content {
   max-width: 720px;
 }
+.guest-gate-names {
+  display: block;
+  width: min(90%, 650px);
+  height: auto;
+  margin: 0 auto 2rem;
+}
 
 .guest-gate h1.display {
   font-family: var(--serif);
@@ -722,16 +728,26 @@
     color: var(--ink);
     display: inline;
 }
+.guest-gate-names {
+    display: block;
+    width: 420px;
+    max-width: 85%;
+    height: auto;
+    margin: 0 auto 60px;
+}
   </style>
 </head>
 <body>
+
   <!-- GUEST WELCOME SCREEN -->
   <div class="guest-gate" id="guest-gate">
     <div class="guest-gate-content">
 
-      <h1 class="display">Chinazo</h1>
-      <span class="amp">&amp;</span>
-      <h1 class="display">Chiebuka</h1>
+      <img
+  src="images/ccnames.png"
+  alt="Chinazo & Chiebuka"
+  class="guest-gate-names"
+>
 
       <p class="display date">March 30, 2027</p>
 
@@ -749,7 +765,7 @@
     required
   >
 
-  <button class="btn" type="submit">Continue</button>
+  <button class="btn" id="guest-entry-submit" type="submit">Continue</button>
 
 </form>
 
@@ -1131,11 +1147,49 @@
     const guestForm = document.getElementById("guest-entry-form");
     const guestNameInput = document.getElementById("guest-name");
     const guestMessage = document.getElementById("guest-entry-message");
+    guestMessage.style.color = "#817d76";
 
     let guestResultsContainer = document.createElement("div");
-    guestResultsContainer.id = "guest-results";
-    guestResultsContainer.style.marginTop = "1rem";
-    guestForm.appendChild(guestResultsContainer);
+guestResultsContainer.id = "guest-results";
+guestResultsContainer.style.marginTop = "1rem";
+guestForm.appendChild(guestResultsContainer);
+
+const guestHelpMessage = document.createElement("p");
+guestHelpMessage.textContent =
+  "Can't see your name? Search again or contact your host for help.";
+guestHelpMessage.style.display = "none";
+guestHelpMessage.style.marginTop = "3.25rem";
+guestHelpMessage.style.fontSize = "0.85rem";
+guestHelpMessage.style.color = getComputedStyle(guestMessage).color;
+guestForm.appendChild(guestHelpMessage);
+
+const guestSearchAgain = document.createElement("button");
+guestSearchAgain.type = "button";
+guestSearchAgain.textContent = "Search again";
+guestSearchAgain.style.background = "none";
+guestSearchAgain.style.border = "none";
+guestSearchAgain.style.padding = "0";
+guestSearchAgain.style.margin = "0.5rem auto";
+guestSearchAgain.style.font = "inherit";
+guestSearchAgain.style.fontSize = guestHelpMessage.style.fontSize;
+guestSearchAgain.style.color = getComputedStyle(guestHelpMessage).color;
+guestSearchAgain.style.textDecoration = "underline";
+guestSearchAgain.style.cursor = "pointer";
+guestSearchAgain.style.letterSpacing = "normal";
+guestSearchAgain.style.display = "none";
+guestSearchAgain.style.display = "none";
+guestSearchAgain.style.margin = "0.5rem auto";
+guestForm.appendChild(guestSearchAgain);
+
+guestSearchAgain.addEventListener("click", () => {
+  guestNameInput.value = "";
+  guestResultsContainer.replaceChildren();
+  guestMessage.textContent = "Please enter your name to continue.";
+  guestHelpMessage.style.display = "none";
+  guestSearchAgain.style.display = "none";
+  guestForm.querySelector('button[type="submit"]').style.display = "";
+  guestNameInput.focus();
+});
 
     function showPage(view) {
     const availableLinks = [
@@ -1926,50 +1980,57 @@ if (
     }
 
     async function searchGuestName(name) {
-      guestMessage.textContent = "Searching for your name...";
-      guestResultsContainer.replaceChildren();
+  guestMessage.textContent = "Searching for your name...";
+  guestResultsContainer.replaceChildren();
+  guestHelpMessage.style.display = "none";
+  guestSearchAgain.style.display = "none";
 
-      const { data, error } = await window.supabaseClient.rpc(
-        "search_guest_names",
-        { search_text: name }
-      );
+  const submitButton = guestForm.querySelector('button[type="submit"]');
+  submitButton.style.display = "";
 
-      if (error) {
-        console.error("Guest search error:", error);
-        guestMessage.textContent =
-          "Something went wrong. Please try again.";
-        return;
-      }
+  const { data, error } = await window.supabaseClient.rpc(
+    "search_guest_names",
+    { search_text: name }
+  );
 
-      if (!data || data.length === 0) {
-        guestMessage.textContent =
-          "We couldn't find that name. Please check the spelling and try again.";
-        return;
-      }
+  if (error) {
+    console.error("Guest search error:", error);
+    guestMessage.textContent =
+      "Something went wrong. Please try again.";
+    return;
+  }
 
-      if (data.length === 1) {
-        await loadGuestPortal(data[0].guest_id);
-        return;
-      }
+  if (!data || data.length === 0) {
+    guestMessage.textContent =
+      "We couldn't find that name. Please check the spelling and try again.";
+    return;
+  }
 
-      guestMessage.textContent =
-        "We found a few matching names. Please select yours:";
+  guestMessage.textContent =
+    data.length === 1
+      ? "We found a matching name. Please select it to continue:"
+      : "We found a few matching names. Please select yours:";
 
-      data.forEach((guest) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "btn ghost";
-        button.textContent = guest.guest_name;
-        button.style.display = "block";
-        button.style.margin = "0.5rem auto";
+  submitButton.style.display = "none";
 
-        button.addEventListener("click", () => {
-          loadGuestPortal(guest.guest_id);
-        });
+  data.forEach((guest) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn ghost";
+    button.textContent = guest.guest_name;
+    button.style.display = "block";
+    button.style.margin = "0.5rem auto";
 
-        guestResultsContainer.appendChild(button);
-      });
-    }
+    button.addEventListener("click", () => {
+      loadGuestPortal(guest.guest_id);
+    });
+
+    guestResultsContainer.appendChild(button);
+  });
+
+  guestHelpMessage.style.display = "block";
+  guestSearchAgain.style.display = "block";
+}
 
     guestForm.addEventListener("submit", async (event) => {
       event.preventDefault();
