@@ -56,13 +56,15 @@
     .sprig { width: 230px; margin: 0 auto; color: var(--ink); }
 
     /* ============ 4. HERO ============ */
-    .hero { position: relative; text-align: center; padding: 5rem 1.5rem 4.5rem; overflow: hidden; }
+    .hero { position: relative; text-align: center; padding: 3rem 1.5rem 1.5rem; overflow: hidden; }
     .hero .branch { width: 420px; right: -110px; top: 60px; }
     .hero h1 { font-size: clamp(3.2rem, 11vw, 7rem); }
     .hero .amp { display: block; font-family: var(--sans); font-size: 1.4rem; margin: 2.6rem 0 2.4rem; color: var(--ink); }
-    .hero .date { font-size: clamp(2.2rem, 6vw, 4.2rem); margin-top: 6rem; letter-spacing: .02em; }
+    .hero .date { font-size: clamp(2.2rem, 6vw, 4.2rem); margin-top: 4rem; letter-spacing: .02em; }
     .hero .place { font-size: 1.35rem; margin-top: 1.6rem; }
     .countdown { margin: 2.6rem 0 3.2rem; font-size: 1.35rem; display: flex; justify-content: center; flex-wrap: wrap; gap: .3rem 1.1rem; }
+    #home .countdown {font-size: 1rem; color: #817d76; }
+    #home .welcome {font-size: 1rem; margin-top: 1.5rem; margin-bottom: 1.5rem; color: #817d76; }
 
     .btn {
       display: inline-block; min-width: 260px; padding: .95rem 2rem; background: var(--button); color: #fff;
@@ -74,18 +76,21 @@
     .hero .btn { min-width: min(480px, 100%); padding: 1.1rem 2rem; font-size: 1.1rem; }
 
     /* ============ 5. VIDEO + WELCOME ============ */
-    .story { position: relative; text-align: center; padding: 3rem 1.5rem 4rem; overflow: hidden; }
+    .story { position: relative; text-align: center; padding: 0rem 1.5rem 4rem; overflow: hidden; }
     .story .branch { width: 360px; left: -90px; top: 200px; transform: scaleX(-1); }
+    .story .welcome + h2 { margin-top: -3rem; }
     .video { position: relative; width: min(420px, 88vw); aspect-ratio: 9 / 16; margin: 0 auto; background: #cfc9c0; }
     .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .story .tagline { font-size: 1.35rem; margin-top: 1.2rem; }
     .story .sprig { margin-top: 0rem; }
-    .story h2 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin-top: 1.2rem; }
+    .story-divider { width: 180px; max-width: 60%; margin: 1.2rem auto 2rem; }
+    .story-divider svg { display: block; width: 100%; height: auto; }
+    .story h2 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin-top: 0rem; }
     .welcome { max-width: 1000px; margin: 2.6rem auto 0; font-size: 1.3rem; line-height: 1.6; }
     .welcome p + p { margin-top: 2rem; }
     .welcome .heart { font-size: 1.6rem; }
 
-    .couple { width: 100%; max-width: 1100px; margin: 5rem auto 0; }
+    .couple { display: block; width: 85%; max-width: 850px; margin: 4rem auto 0; }
     .carosel { width: 100%; max-width: 420px; margin: 5rem auto 0; }
 
     /* ============ 6. OTHER SECTIONS ============ */
@@ -735,6 +740,74 @@
     height: auto;
     margin: 0 auto 60px;
 }
+/* GUEST PORTAL LOADING SCREEN */
+.portal-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9e5df;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.portal-loading[hidden] {
+  display: none !important;
+}
+
+.portal-loading.fade-out {
+  opacity: 0;
+}
+
+.portal-loading-monogram {
+  width: 220px;
+  max-width: 70%;
+  height: auto;
+  animation: monogram-arrive 1.2s ease both;
+}
+
+@keyframes monogram-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.hero-names {
+  display: block;
+  width: 600px;
+  max-width: 90%;
+  height: auto;
+  margin: 0 auto;
+}
+#home p.display.date {
+  font-size: 2.5rem !important;
+}
+.story-hashtag {
+  display: block;
+  width: 380px;
+  max-width: 80%;
+  height: auto;
+  margin: 0 auto;
+  margin-bottom: 0;
+}
+.story-divider {
+  width: 100%;
+  max-width: 480px;
+  margin: 0.25rem auto 0;
+  padding: 0 1.5rem;
+  color: #9C9B9A;
+}
+.story-divider svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
   </style>
 </head>
 <body>
@@ -771,6 +844,14 @@
 
     </div>
   </div>
+  <!-- GUEST PORTAL LOADING SCREEN -->
+<div id="portal-loading" class="portal-loading" hidden>
+  <img
+    src="images/monogram.png"
+    alt="Chinazo and Chiebuka monogram"
+    class="portal-loading-monogram"
+  >
+</div>
   <!-- PERSONALised GUEST PORTAL -->
 <div id="guest-portal" hidden>
 </div>
@@ -826,20 +907,21 @@
   <header class="hero" id="home">
     <div class="branch" aria-hidden="true"><svg viewBox="0 0 300 300"><use href="#branch"/></svg></div>
 
-    <h1 class="display">Chinazo</h1>
-    <span class="amp">&amp;</span>
-    <h1 class="display">Chiebuka</h1>
+    <img
+  src="images/ccnames1.png"
+  alt="Chinazo and Chiebuka"
+  class="hero-names"
+>
 
     <p class="display date">March 30, 2027</p>
     <p class="place">Essex, United Kingdom</p>
 
     <p class="countdown" id="countdown" aria-label="Countdown to the wedding"></p>
 
-    <a class="btn" href="#rsvp">RSVP</a>
+    <a class="btn" href="#rsvp" onclick="showPage('rsvp'); return false;">RSVP</a>
 
     <div class="welcome">
-      <br><p>We’ve created this website to help you plan for our big day.</p>
-      <p>Please remember to RSVP by the 16th January 2027 so that we can have an accurate headcount.</p>
+      <br><p>Please remember to RSVP by the 31st January 2027 so that we can have an accurate headcount.</p>
       <p>Thank you for all of your prayers, love, and support. ♡</p>
     </div>
     <img class="couple" src="images/couple.jpg" alt="Chinazo and Chiebuka smiling photo" width="1600" height="934">
@@ -849,14 +931,56 @@
   <!-- ===================== HOME: VIDEO + WELCOME ===================== -->
   <div class="story">
 
-    <h2 class="display">#TheItanyis</h2><br>
+    <img
+  src="images/theitanyis.png"
+  alt="#TheItanyis"
+  class="story-hashtag"
+>
+<div class="story-divider">
+  <svg
+    viewBox="0 0 900 100"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label="Decorative ornamental divider"
+  >
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <!-- Left flourish -->
+      <path d="
+        M35 50
+        C115 8, 205 18, 290 43
+        C340 58, 375 70, 405 54
+        C430 41, 423 17, 400 15
+        C375 13, 360 37, 374 54
+        C389 72, 413 65, 420 45
+        C427 23, 407 7, 385 9
+        C355 11, 338 38, 349 62
+        C357 79, 375 84, 392 76
+      "/>
+      <!-- Right flourish -->
+      <path d="
+        M865 50
+        C785 8, 695 18, 610 43
+        C560 58, 525 70, 495 54
+        C470 41, 477 17, 500 15
+        C525 13, 540 37, 526 54
+        C511 72, 487 65, 480 45
+        C473 23, 493 7, 515 9
+        C545 11, 562 38, 551 62
+        C543 79, 525 84, 508 76
+      "/>
+    </g>
 
-    <div class="branch" aria-hidden="true"><svg viewBox="0 0 300 300"><use href="#branch"/></svg>
-    </div>
-  
-    <div class="sprig" aria-hidden="true"><svg viewBox="0 0 240 80"><use href="#sprig"/></svg>
-    </div>
-
+    <!-- End dots -->
+    <circle cx="35" cy="50" r="3" fill="currentColor"/>
+    <circle cx="865" cy="50" r="3" fill="currentColor"/>
+  </svg>
+</div>
     <br><div class="video">
       <iframe src="https://player.vimeo.com/video/1245081672?title=0&byline=0&portrait=0&dnt=1"
               title="#TheItanyis" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
@@ -1953,6 +2077,11 @@ if (
 }
 
     async function loadGuestPortal(guestId) {
+    const portalLoading = document.getElementById("portal-loading");
+portalLoading.hidden = false;
+portalLoading.classList.remove("fade-out");
+
+const loadingStart = Date.now();
       guestMessage.textContent = "Finding your invitation...";
       guestResultsContainer.replaceChildren();
 
@@ -1976,7 +2105,21 @@ if (
       guestMessage.textContent =
         `Thank you, ${data.guest.first_name}. Your name has been recognised.`;
         renderGuestPortal(data);
-        console.log("PORTAL RENDER CALLED", data);
+console.log("PORTAL RENDER CALLED", data);
+
+// Keep the monogram visible for at least 1.2 seconds.
+const elapsed = Date.now() - loadingStart;
+const remaining = Math.max(0, 1200 - elapsed);
+
+await new Promise(resolve => setTimeout(resolve, remaining));
+
+// Fade out the loading screen.
+portalLoading.classList.add("fade-out");
+
+await new Promise(resolve => setTimeout(resolve, 600));
+
+portalLoading.hidden = true;
+portalLoading.classList.remove("fade-out");
     }
 
     async function searchGuestName(name) {
