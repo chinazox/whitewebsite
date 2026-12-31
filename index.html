@@ -790,7 +790,8 @@
 }
 .story-hashtag {
   display: block;
-  width: 380px;
+  background: transparent;
+  width: 340px;
   max-width: 80%;
   height: auto;
   margin: 0 auto;
@@ -996,7 +997,7 @@
   </div>
   <!-- END HOME PAGE -->
 
-  <div data-page-view="schedule">
+  <div data-page-view="schedule-full-weekend">
   <!-- ===================== SCHEDULE ===================== -->
   <section id="schedule" class="alt">
     <div class="title"><span class="script">The</span><h2>Wedding<br>Details</h2></div>
@@ -1026,6 +1027,34 @@
         </svg>
   </section>
 </div>
+
+<!-- WEDDING DAY SCHEDULE -->
+<div data-page-view="schedule-wedding-day">
+  <section id="schedule-wedding-day" class="alt">
+    <div class="title">
+      <span class="script">The</span>
+      <h2>Wedding Day<br>Details</h2>
+    </div>
+
+    <!-- Wedding Day schedule content to be added -->
+  </section>
+</div>
+<!-- END WEDDING DAY SCHEDULE -->
+
+
+<!-- AFTER PARTY SCHEDULE -->
+<div data-page-view="schedule-after-party">
+  <section id="schedule-after-party" class="alt">
+    <div class="title">
+      <span class="script">The</span>
+      <h2>After Party<br>Details</h2>
+    </div>
+
+    <!-- After Party schedule content to be added -->
+  </section>
+</div>
+<!-- END AFTER PARTY SCHEDULE -->
+
 <!-- END SCHEDULE PAGE -->
 
 <div data-page-view="rsvp">
@@ -1049,7 +1078,7 @@
 </div>
 <!-- END RSVP PAGE -->
 
-<div data-page-view="dress-code">
+<div data-page-view="dress-code-full-weekend">
 <!-- ===================== DRESS CODE ===================== -->
   <section id="dress-code">
     <div class="title"><span class="script">The</span><h2>Dress Code</h2></div>
@@ -1072,6 +1101,26 @@
     </section>
 
 </div>
+
+<!-- WEDDING DAY DRESS CODE -->
+<div data-page-view="dress-code-wedding-day">
+  <section id="dress-code-wedding-day">
+    <div class="title"><span class="script">The</span><h2>Dress Code</h2></div>
+    <div class="dress-text">
+      <p style="font-family:var(--serif); font-style:italic; font-size:1.15rem; color:var(--muted);">
+        <strong>Black Tie Optional</strong></p><br>
+      <img class="dress-img" src="images/dress-code.jpg" alt="Outfit inspiration: colourful gowns, and suits in light and summery shades">
+      <p>We kindly encourage our favourite people to dress in summery hues on our special day.<br> Dress to impress! Bring on the colour and glamour! Ruffles, feathers and textures are encouraged.</p>
+
+            <hr style="width:60px; border:0; border-top:1px solid var(--ink); margin:2.4rem auto 2rem; opacity:.5;">
+      <p style="font-family:var(--serif); font-style:italic; font-size:1.15rem; color:var(--muted);">
+        
+    </div>
+    </section>
+
+</div>
+<!-- END WEDDING DAY DRESS CODE -->
+
 <!-- END DRESS CODE PAGE -->
 
 <div data-page-view="registry">
@@ -1099,7 +1148,7 @@
           <h3>Physical Gift Registry</h3>
           <p>Although we would prefer cash gifts, if you would still like to buy us a physical gift, please see our alternative gift registry here.</p>
         </div>
-        <a class="btn dark print-url" target="_blank" rel="noopener" href="https://www.myregistry.com/wedding-registry/chinazo-onwuta-and-chiebuka-itanyi-london-london/5757338">Open registry</a>
+        <a class="btn dark print-url" target="_blank" rel="noopener" href="https://www.myregistry.com/giftlist/theitanyis">Open registry</a>
       </div>
     </div>
   </section>
@@ -1180,6 +1229,62 @@
 
 </div>
 <!-- END FAQS PAGE -->
+
+<!-- ===================== ACCOMMODATION VARIANTS ===================== -->
+
+<div data-page-view="accommodation-general" hidden>
+  <section id="accommodation-general" class="alt">
+    <div class="title">
+      <span class="script">Your</span>
+      <h2>Accommodation</h2>
+    </div>
+    <div class="wrap center">
+      <p>GENERAL ACCOMMODATION OFFER</p>
+      <p>Accommodation details coming soon.</p>
+    </div>
+  </section>
+</div>
+
+<div data-page-view="accommodation-stables" hidden>
+  <section id="accommodation-stables" class="alt">
+    <div class="title">
+      <span class="script">Your</span>
+      <h2>Accommodation</h2>
+    </div>
+    <div class="wrap center">
+      <p>THE STABLES</p>
+      <p>Accommodation details coming soon.</p>
+    </div>
+  </section>
+</div>
+
+<div data-page-view="accommodation-great-blunts" hidden>
+  <section id="accommodation-great-blunts" class="alt">
+    <div class="title">
+      <span class="script">Your</span>
+      <h2>Accommodation</h2>
+    </div>
+    <div class="wrap center">
+      <p>GREAT BLUNTS</p>
+      <p>Accommodation details coming soon.</p>
+    </div>
+  </section>
+</div>
+
+<div data-page-view="accommodation-harvard" hidden>
+  <section id="accommodation-harvard" class="alt">
+    <div class="title">
+      <span class="script">Your</span>
+      <h2>Accommodation</h2>
+    </div>
+    <div class="wrap center">
+      <p>HARVARD</p>
+      <p>Accommodation details coming soon.</p>
+    </div>
+  </section>
+</div>
+
+<!-- END ACCOMMODATION VARIANTS -->
 
 <footer>
     <div class="section-sprig" aria-hidden="true"><svg viewBox="0 0 240 80"><use href="#sprig"/></svg></div>
@@ -1370,7 +1475,8 @@ function initialisePageNavigation() {
     });
 }
 
-    function renderNavigation(data) {
+    
+function renderNavigation(data) {
     const navigation = document.getElementById("site-navigation-links");
 
     if (!navigation) return;
@@ -1381,20 +1487,10 @@ function initialisePageNavigation() {
             view: "home",
             order: 1
         },
-        schedule: {
-            label: "Schedule",
-            view: "schedule",
-            order: 2
-        },
         rsvp: {
             label: "RSVP",
             view: "rsvp",
             order: 3
-        },
-        "dress-code": {
-            label: "Dress Code",
-            view: "dress-code",
-            order: 4
         },
         "gift-registry": {
             label: "Registry",
@@ -1415,46 +1511,78 @@ function initialisePageNavigation() {
             label: "FAQs",
             view: "faqs",
             order: 8
-        },
-        accommodation: {
-            label: "Venue & Accommodation",
-            view: "accommodation",
-            order: 9
         }
     };
 
-    const availablePages = (data.pages || [])
-        .map(page => {
-            let config = null;
+    
+const pagePriority = {
+    "schedule-full-weekend": 1,
+    "schedule-wedding-day": 2,
+    "schedule-after-party": 3,
+    "dress-code-full-weekend": 1,
+    "dress-code-wedding-day": 2,
+    "accommodation-general": 1,
+    "accommodation-stables": 2,
+    "accommodation-great-blunts": 3,
+    "accommodation-harvard": 4
+};
 
-            if (page.slug === "home") {
-                config = pageConfig.home;
-            } else if (page.slug.startsWith("schedule-")) {
-                config = pageConfig.schedule;
-            } else if (page.slug === "rsvp") {
-                config = pageConfig.rsvp;
-            } else if (page.slug.startsWith("dress-code-")) {
-                config = pageConfig["dress-code"];
-            } else if (page.slug === "gift-registry") {
-                config = pageConfig["gift-registry"];
-            } else if (page.slug === "wedding-party") {
-                config = pageConfig["wedding-party"];
-            } else if (page.slug === "gallery") {
-                config = pageConfig.gallery;
-            } else if (page.slug === "faqs") {
-                config = pageConfig.faqs;
-            } else if (page.slug.startsWith("accommodation-")) {
-                config = pageConfig.accommodation;
-            }
+const availablePages = (data.pages || [])
+    .map(page => {
+        let config = null;
 
-            return config ? { ...config, id: page.id } : null;
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.order - b.order);
+        if (page.slug === "home") {
+            config = { label: "Home", view: "home", order: 1 };
+
+        } else if (page.slug.startsWith("schedule-")) {
+            config = { label: "Schedule", view: page.slug, order: 2 };
+
+        } else if (page.slug === "rsvp") {
+            config = { label: "RSVP", view: "rsvp", order: 3 };
+
+        } else if (page.slug.startsWith("dress-code-")) {
+            config = { label: "Dress Code", view: page.slug, order: 4 };
+
+        } else if (page.slug === "gift-registry") {
+            config = { label: "Registry", view: "registry", order: 5 };
+
+        } else if (page.slug === "wedding-party") {
+            config = { label: "Wedding Party", view: "wedding-party", order: 6 };
+
+        } else if (page.slug === "gallery") {
+            config = { label: "Gallery", view: "gallery", order: 7 };
+
+        } else if (page.slug === "faqs") {
+            config = { label: "FAQs", view: "faqs", order: 8 };
+
+        } else if (page.slug.startsWith("accommodation-")) {
+            config = { label: "Accommodation", view: page.slug, order: 9 };
+        }
+
+        return config ? {
+            ...config,
+            id: page.id,
+            slug: page.slug,
+            priority: pagePriority[page.slug] || 99
+        } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.order - b.order || a.priority - b.priority);
+
+const seenCategories = new Set();
+
+const uniquePages = availablePages.filter(page => {
+    const category = page.label;
+
+    if (seenCategories.has(category)) return false;
+
+    seenCategories.add(category);
+    return true;
+});
 
     navigation.replaceChildren();
 
-    availablePages.forEach(page => {
+    uniquePages.forEach(page => {
         const item = document.createElement("li");
         const link = document.createElement("a");
 
